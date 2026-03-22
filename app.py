@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from contextlib import asynccontextmanager
 import psycopg
@@ -134,11 +135,16 @@ def get_user_role(email: str, conn) -> str:
 
 # ─── App Setup ────────────────────────────────────────────────
 app = FastAPI(lifespan=lifespan)
+templates = Jinja2Templates(directory="templates")
 app.add_middleware(SessionMiddleware, secret_key=os.getenv('MASTER_KEY'))
 DATABASE_URL = f"postgresql://{os.getenv('DATABASE_USER')}:{os.getenv('DATABASE_PASSWORD')}@localhost:5432/NittanyAuction"
 
 
 # ─── Routes ───────────────────────────────────────────────────
+@app.get("/", response_class=HTMLResponse)
+def login_page(request: Request):
+    return templates.TemplateResponse(request, "login.html", {"request": request})
+
 @app.post("/login", response_class=HTMLResponse)
 async def login(request: Request, email: str = Form(...), password: str = Form(...)):
     with get_db() as conn:
@@ -154,7 +160,7 @@ async def login(request: Request, email: str = Form(...), password: str = Form(.
     request.session["email"] = email
     request.session["role"] = role
 
-    return RedirectResponse(url=f"/dashboard/{role}", status_code=303) # TODO: Add dashboard endpoint
+    return templates.TemplateResponse(request, "dashboard.html", {"request": request})
 
 
 @app.get("/logout")
