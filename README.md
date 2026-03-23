@@ -1,4 +1,4 @@
-# NittanyAuction-Phase2
+# NittanyAuction Phase2
 
 The codebase and requirements for the NittanyAuction project. 
 
@@ -60,6 +60,6 @@ On first startup, the app automatically populates the database from CSV files in
 
 The app supports three roles, determined by which table a user appears in:
 
-`helpdesk` -> Support staff
-`seller` -> Users who list auction items
-`buyer` -> Users who bid on items
+helpdesk: Support staff
+seller: Users who list auction items
+buyer: Users who bid on items
