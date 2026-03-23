@@ -12,15 +12,18 @@
 <body style="background-color: #E7F1FF; height: 100vh; margin: 0; display: flex; flex-direction: column; align-items: center;">
     <div style="width: 100vw; height: 100vh; display: flex; flex-direction: column;">
 
-        <div style="height: 30vh; display: flex; justify-content: center; align-items: center;">
+        <div style="height: 15vh; display: flex; justify-content: center; align-items: end;">
             <div style="font-size: 2.5rem; font-weight: bold; letter-spacing: 0.03em; color: #334D6E;">
                 NittanyAuction
             </div>
         </div>
 
-        <div style="flex: 1 1 0; display: flex; justify-content: center;">
-            <div style="background: white; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.10); padding: 2.5rem 2.5rem; width: 20vw; height: 30vh; min-width: 300px; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+        <div style="flex: 1 1 0; display: flex; justify-content: center; align-items: start; padding-top: 3vh;">
+            <div style="background: white; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.10); padding: 2.5rem 2.5rem; width: 20vw; min-width: 300px; display: flex; align-items: center; justify-content: center;">
             <form method="post" action="/login" style="width: 100%; max-width: 340px;">
+                {% if error %}
+                <div class="alert alert-danger mb-3" role="alert">{{ error }}</div>
+                {% endif %}
                 <div class="mb-4">
                     <label for="email" class="form-label" style="font-weight: 500; color: #334D6E;">Email address</label>
                     <input type="email" class="form-control" id="email" name="email" placeholder="Enter email" required autofocus>

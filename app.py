@@ -153,7 +153,7 @@ async def login(request: Request, email: str = Form(...), password: str = Form(.
             user = cur.fetchone()
 
             if not user or user["password"] != hash_password(password):
-                return HTMLResponse(content="Invalid credentials", status_code=401)
+                return templates.TemplateResponse(request, "login.html", {"request": request, "error": "Invalid email or password."}, status_code=401)
 
             role = get_user_role(email, conn)
 
