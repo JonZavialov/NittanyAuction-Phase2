@@ -42,59 +42,84 @@ def init_db():
                 );
             """)
 
-            # TODO: Add other parts of the schema here once necessary
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS Bidders (
+                    email           TEXT PRIMARY KEY,
+                    first_name      TEXT,
+                    last_name       TEXT,
+                    age             INTEGER,
+                    home_address_id TEXT,
+                    major           TEXT,
+                    FOREIGN KEY (email) REFERENCES Users(email)
+                );
+            """)
+
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS Sellers (
+                    email                TEXT PRIMARY KEY,
+                    bank_routing_number  TEXT,
+                    bank_account_number  TEXT,
+                    balance              INTEGER,
+                    FOREIGN KEY (email) REFERENCES Users(email)
+                );
+            """)
 
         conn.commit()
 
 
 # ─── CSV Data Population ─────────────────────────────────────
+def _load_csv_table(cur, data_dir, csv_file, table):
+    """Load a CSV into the given table. Assumes CSV headers (lowercased) match DB columns.
+    Skips rows whose email doesn't exist in Users."""
+    cur.execute(f"SELECT COUNT(*) AS count FROM {table}")
+    if cur.fetchone()["count"] > 0:
+        return
+    filepath = os.path.join(data_dir, csv_file)
+    if not os.path.exists(filepath):
+        return
+    with open(filepath, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        columns = [col.lower() for col in reader.fieldnames]
+        col_names = ", ".join(columns)
+        placeholders = ", ".join(["%s"] * len(columns))
+        for row in reader:
+            values = [row[col].strip() for col in reader.fieldnames]
+            cur.execute(
+                f"""
+                INSERT INTO {table} ({col_names})
+                SELECT {placeholders}
+                WHERE EXISTS (SELECT 1 FROM Users WHERE email = %s)
+                ON CONFLICT (email) DO NOTHING
+                """,
+                (*values, values[0]),
+            )
+
+
 def populate_from_csv():
-    """
-    Load CSV files from the NittanyAuctionDataset_v1/ directory into the database.
-    """
+    """Load CSV files from the NittanyAuctionDataset_v1/ directory into the database."""
     with get_db() as conn:
         with conn.cursor() as cur:
-            # Skip if already populated
-            cur.execute("SELECT COUNT(*) AS count FROM Users")
-            count = cur.fetchone()["count"]
-            if count > 0:
-                return
-
             data_dir = "NittanyAuctionDataset_v1"
 
-            # --- Users (hash passwords!) ---
-            users_file = os.path.join(data_dir, "Users.csv")
-            if os.path.exists(users_file):
-                with open(users_file, newline="", encoding="utf-8-sig") as f:
-                    reader = csv.DictReader(f)
-                    for row in reader:
-                        cur.execute(
-                            """
-                            INSERT INTO Users (email, password)
-                            VALUES (%s, %s)
-                            ON CONFLICT (email) DO NOTHING
-                            """,
-                            (row["email"].strip(), hash_password(row["password"].strip())),
-                        )
+            # Users is special: passwords must be hashed
+            cur.execute("SELECT COUNT(*) AS count FROM Users")
+            if cur.fetchone()["count"] == 0:
+                users_file = os.path.join(data_dir, "Users.csv")
+                if os.path.exists(users_file):
+                    with open(users_file, newline="", encoding="utf-8-sig") as f:
+                        for row in csv.DictReader(f):
+                            cur.execute(
+                                "INSERT INTO Users (email, password) VALUES (%s, %s) ON CONFLICT (email) DO NOTHING",
+                                (row["email"].strip(), hash_password(row["password"].strip())),
+                            )
 
-            # --- Helpdesk ---
-            helpdesk_file = os.path.join(data_dir, "Helpdesk.csv")
-            if os.path.exists(helpdesk_file):
-                with open(helpdesk_file, newline="", encoding="utf-8-sig") as f:
-                    reader = csv.DictReader(f)
-                    for row in reader:
-                        cur.execute(
-                            """
-                            INSERT INTO Helpdesk (email, position)
-                            SELECT %s, %s
-                            WHERE EXISTS (SELECT 1 FROM Users WHERE email = %s) 
-                            ON CONFLICT (email) DO NOTHING
-                            """, # There are some emails in Helpdesk.csv that don't exist in Users.csv
-                            (row["email"].strip(), row.get("Position").strip(), row["email"].strip()),
-                        )
-
-            # TODO: Populate other tables with their respective CSV files once tables are created
-            # TODO: Make a function to do this to avoid repeated code blocks
+            # All other tables follow the same pattern
+            for csv_file, table in [
+                ("Helpdesk.csv", "Helpdesk"),
+                ("Bidders.csv",  "Bidders"),
+                ("Sellers.csv",  "Sellers"),
+            ]:
+                _load_csv_table(cur, data_dir, csv_file, table)
 
         conn.commit()
         print("✅ Database populated from CSV files.")
@@ -114,21 +139,19 @@ async def lifespan(app: FastAPI):
 
 # ─── Helper: Determine User Role ─────────────────────────────
 def get_user_role(email: str, conn) -> str:
-    """Return 'helpdesk', 'seller', or 'bidder' based on which tables the user exists in."""
+    """Return 'helpdesk', 'seller', or 'buyer' based on which tables the user exists in."""
     with conn.cursor() as cur:
         cur.execute("SELECT 1 FROM Helpdesk WHERE email = %s", (email,))
         if cur.fetchone():
             return "helpdesk"
 
-        '''
         cur.execute("SELECT 1 FROM Sellers WHERE email = %s", (email,))
         if cur.fetchone():
             return "seller"
 
         cur.execute("SELECT 1 FROM Bidders WHERE email = %s", (email,))
         if cur.fetchone():
-            return "bidder"
-        '''
+            return "buyer"
 
     return "unknown"
 
