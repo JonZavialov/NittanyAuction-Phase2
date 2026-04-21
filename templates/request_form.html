@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit HelpDesk Request</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65"
+        crossorigin="anonymous"
+    />
+</head>
+<body style="background: #eef4fb; min-height: 100vh">
+    <nav class="navbar navbar-expand-lg" style="background: #1e3a5f">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 text-white">NittanyAuction</span>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-light" href="/dashboard">Dashboard</a>
+                <a class="btn btn-light" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-8">
+                <div class="mb-4">
+                    <p class="text-uppercase text-muted mb-2" style="letter-spacing: 0.08em">
+                        Support
+                    </p>
+                    <h1 class="display-6 fw-bold mb-1" style="color: #1e3a5f">
+                        Submit HelpDesk Request
+                    </h1>
+                    <p class="text-muted">Contact our HelpDesk team for assistance</p>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4 p-lg-5">
+                        <form method="post" action="/requests/new" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Request Type</label>
+                                <select class="form-select" name="request_type" id="request_type" required>
+                                    <option value="">-- Select a request type --</option>
+                                    <option value="change_user_id">Change User ID (Email)</option>
+                                    <option value="add_category">Add Product Category</option>
+                                    <option value="general_support">General Support / Issue</option>
+                                </select>
+                                <small class="form-text text-muted">
+                                    Choose what you need help with.
+                                </small>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Subject</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    name="subject"
+                                    placeholder="Brief summary of your request"
+                                    required
+                                />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea
+                                    class="form-control"
+                                    name="description"
+                                    rows="4"
+                                    placeholder="Provide detailed information about your request..."
+                                ></textarea>
+                            </div>
+
+                            <!-- Category Name Field (only for add_category requests) -->
+                            <div class="col-12" id="category_field" style="display: none">
+                                <label class="form-label">Category Name to Add</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    name="category_name"
+                                    placeholder="e.g., Gaming Equipment, Art Supplies"
+                                />
+                                <small class="form-text text-muted">
+                                    Enter the new category name you'd like added to the auction platform.
+                                </small>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary" style="background: #1e3a5f; border-color: #1e3a5f">
+                                    Submit Request
+                                </button>
+                                <a href="/requests" class="btn btn-outline-secondary ms-2">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Info Box -->
+                <div class="alert alert-info mt-4" role="alert">
+                    <h5 class="alert-heading">ℹ️ What to Expect</h5>
+                    <ul class="mb-0">
+                        <li>Your request will be reviewed by our HelpDesk team</li>
+                        <li>You can track request status in "My Requests"</li>
+                        <li>HelpDesk staff will be assigned to handle your request</li>
+                        <li>You'll be notified when your request is completed</li>
+                        <li>Average response time: 1-2 business days</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
+        crossorigin="anonymous"
+    ></script>
+
+    <script>
+        // Show/hide category name field based on request type
+        document.getElementById('request_type').addEventListener('change', function() {
+            const categoryField = document.getElementById('category_field');
+            if (this.value === 'add_category') {
+                categoryField.style.display = 'block';
+            } else {
+                categoryField.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

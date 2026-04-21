@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HelpDesk Dashboard</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65"
+        crossorigin="anonymous"
+    />
+</head>
+<body style="background: #eef4fb; min-height: 100vh">
+    <nav class="navbar navbar-expand-lg" style="background: #1e3a5f">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 text-white">NittanyAuction</span>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-light" href="/dashboard">Dashboard</a>
+                <a class="btn btn-light" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-12">
+                <div class="mb-4">
+                    <p class="text-uppercase text-muted mb-2" style="letter-spacing: 0.08em">
+                        Administration
+                    </p>
+                    <h1 class="display-6 fw-bold mb-1" style="color: #1e3a5f">
+                        HelpDesk Dashboard
+                    </h1>
+                    <p class="text-muted">Manage user support requests</p>
+                </div>
+
+                <!-- Unassigned Requests Section -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-light p-4">
+                        <h2 class="h4 mb-0">📬 Unassigned Requests ({{ unassigned_requests|length }})</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if unassigned_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Requester</th>
+                                        <th>Type</th>
+                                        <th>Subject</th>
+                                        <th>Submitted</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for req in unassigned_requests %}
+                                    <tr>
+                                        <td><strong>#{{ req.request_id }}</strong></td>
+                                        <td>{{ req.requester_email }}</td>
+                                        <td>
+                                            <span class="badge bg-info">{{ req.request_type|replace('_', ' ')|title }}</span>
+                                        </td>
+                                        <td>{{ req.subject }}</td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ req.created_at.strftime('%m/%d %H:%M') if req.created_at else 'N/A' }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <form method="post" action="/helpdesk/claim" class="d-inline">
+                                                <input type="hidden" name="request_id" value="{{ req.request_id }}" />
+                                                <button type="submit" class="btn btn-sm btn-primary" style="background: #1e3a5f; border-color: #1e3a5f">
+                                                    Claim
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr class="table-light">
+                                        <td colspan="6">
+                                            <small><strong>Description:</strong> {{ req.description or 'No description provided' }}</small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted mb-0">✅ No unassigned requests. Great job!</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Assigned to Me Section -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-light p-4">
+                        <h2 class="h4 mb-0">📋 Assigned to Me ({{ assigned_requests|length }})</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if assigned_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Requester</th>
+                                        <th>Type</th>
+                                        <th>Subject</th>
+                                        <th>Assigned</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for req in assigned_requests %}
+                                    <tr>
+                                        <td><strong>#{{ req.request_id }}</strong></td>
+                                        <td>{{ req.requester_email }}</td>
+                                        <td>
+                                            <span class="badge bg-warning">{{ req.request_type|replace('_', ' ')|title }}</span>
+                                        </td>
+                                        <td>{{ req.subject }}</td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ req.created_at.strftime('%m/%d %H:%M') if req.created_at else 'N/A' }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <form method="post" action="/helpdesk/complete" class="d-inline">
+                                                <input type="hidden" name="request_id" value="{{ req.request_id }}" />
+                                                <button type="submit" class="btn btn-sm btn-success">
+                                                    Complete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr class="table-light">
+                                        <td colspan="6">
+                                            <small>
+                                                <strong>Description:</strong> {{ req.description or 'No description provided' }}
+                                                {% if req.request_type == 'add_category' and req.category_name %}
+                                                <br><strong>Category to Add:</strong> {{ req.category_name }}
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted mb-0">No requests assigned to you currently.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center shadow-sm border-0">
+                            <div class="card-body">
+                                <h3 class="h4 mb-0" style="color: #1e3a5f">{{ unassigned_requests|length }}</h3>
+                                <p class="text-muted small mb-0">Unassigned</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center shadow-sm border-0">
+                            <div class="card-body">
+                                <h3 class="h4 mb-0" style="color: #1e3a5f">{{ assigned_requests|length }}</h3>
+                                <p class="text-muted small mb-0">In Progress</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
+        crossorigin="anonymous"
+    ></script>
+</body>
+</html>
