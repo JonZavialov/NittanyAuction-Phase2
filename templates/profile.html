@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>User Profile</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body style="background: #eef4fb; min-height: 100vh">
+    {% set role = profile_context.role %}
+    {% set profile = profile_context.profile %}
+    {% set address = profile_context.address %}
+    {% set vendor = profile_context.vendor %}
+
+    <nav class="navbar navbar-expand-lg" style="background: #1e3a5f">
+      <div class="container">
+        <span class="navbar-brand mb-0 h1 text-white">NittanyAuction</span>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-light" href="/dashboard">Dashboard</a>
+          <a class="btn btn-light" href="/logout">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4 py-lg-5">
+      <div class="row justify-content-center">
+        <div class="col-xl-10">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 gap-3">
+            <div>
+              <p class="text-uppercase text-muted mb-2" style="letter-spacing: 0.08em">
+                Account Settings
+              </p>
+              <h1 class="display-6 fw-bold mb-1" style="color: #1e3a5f">
+                User Profile
+              </h1>
+              <p class="text-muted mb-0">
+                {{ profile.first_name or "Unknown" }} {{ profile.last_name or "" }} | {{ profile_context.user.email }}
+              </p>
+            </div>
+          </div>
+
+          {% if request.query_params.get("updated") == "profile" %}
+          <div class="alert alert-success" role="alert">Profile updated successfully.</div>
+          {% endif %}
+          {% if request.query_params.get("updated") == "password" %}
+          <div class="alert alert-success" role="alert">Password updated successfully.</div>
+          {% endif %}
+          {% if success_message %}
+          <div class="alert alert-success" role="alert">{{ success_message }}</div>
+          {% endif %}
+          {% if password_success %}
+          <div class="alert alert-success" role="alert">{{ password_success }}</div>
+          {% endif %}
+
+          <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4 p-lg-5">
+              <h2 class="h4 mb-4">Basic Information</h2>
+              <form method="post" action="/profile/update" class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" name="email" value="{{ profile_context.user.email }}" readonly />
+                  <div class="form-text">{{ email_change_notice }}</div>
+                  {% if profile_errors.email %}
+                  <div class="text-danger small mt-1">{{ profile_errors.email }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Role</label>
+                  <input type="text" class="form-control" value="{{ role|title }}" readonly />
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">First Name</label>
+                  <input type="text" class="form-control" name="first_name" value="{{ profile.first_name or '' }}" />
+                  {% if profile_errors.first_name %}
+                  <div class="text-danger small mt-1">{{ profile_errors.first_name }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-control" name="last_name" value="{{ profile.last_name or '' }}" />
+                  {% if profile_errors.last_name %}
+                  <div class="text-danger small mt-1">{{ profile_errors.last_name }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Phone</label>
+                  <input type="text" class="form-control" name="phone" placeholder="123-456-7890" value="{{ profile.phone or '' }}" />
+                  {% if profile_errors.phone %}
+                  <div class="text-danger small mt-1">{{ profile_errors.phone }}</div>
+                  {% endif %}
+                </div>
+
+                {% if role in ["bidder", "seller"] %}
+                <div class="col-md-3">
+                  <label class="form-label">Age</label>
+                  <input type="text" class="form-control" name="age" value="{{ profile.age or '' }}" />
+                  {% if profile_errors.age %}
+                  <div class="text-danger small mt-1">{{ profile_errors.age }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Major</label>
+                  <input type="text" class="form-control" name="major" value="{{ profile.major or '' }}" />
+                  {% if profile_errors.major %}
+                  <div class="text-danger small mt-1">{{ profile_errors.major }}</div>
+                  {% endif %}
+                </div>
+                {% endif %}
+
+                {% if role == "bidder" %}
+                <div class="col-md-4">
+                  <label class="form-label">Annual Income</label>
+                  <input type="text" class="form-control" name="annual_income" value="{{ profile.annual_income or '' }}" />
+                  {% if profile_errors.annual_income %}
+                  <div class="text-danger small mt-1">{{ profile_errors.annual_income }}</div>
+                  {% endif %}
+                </div>
+                {% endif %}
+
+                {% if role == "helpdesk" %}
+                <div class="col-md-6">
+                  <label class="form-label">Position</label>
+                  <input type="text" class="form-control" name="position" value="{{ profile.position or '' }}" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Department</label>
+                  <input type="text" class="form-control" name="department" value="{{ profile.department or '' }}" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Staff ID</label>
+                  <input type="text" class="form-control" value="{{ profile.staff_id or 'Not assigned' }}" readonly />
+                </div>
+                {% endif %}
+
+                {% if role in ["bidder", "seller"] %}
+                <div class="col-12 mt-4">
+                  <h3 class="h5">Address Information</h3>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Street Number</label>
+                  <input type="text" class="form-control" name="street_num" value="{{ address.street_num or '' }}" />
+                  {% if profile_errors.street_num %}
+                  <div class="text-danger small mt-1">{{ profile_errors.street_num }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label">Street Name</label>
+                  <input type="text" class="form-control" name="street_name" value="{{ address.street_name or '' }}" />
+                  {% if profile_errors.street_name %}
+                  <div class="text-danger small mt-1">{{ profile_errors.street_name }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Zipcode</label>
+                  <input type="text" class="form-control" name="zipcode" value="{{ address.zipcode or '' }}" />
+                  {% if profile_errors.zipcode %}
+                  <div class="text-danger small mt-1">{{ profile_errors.zipcode }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">City</label>
+                  <input type="text" class="form-control" value="{{ address.city or '' }}" readonly />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">State</label>
+                  <input type="text" class="form-control" value="{{ address.state or '' }}" readonly />
+                </div>
+                {% endif %}
+
+                {% if role == "seller" %}
+                <div class="col-12 mt-4">
+                  <h3 class="h5">Banking Information</h3>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Routing Number</label>
+                  <input type="text" class="form-control" name="bank_routing_number" value="{{ profile.bank_routing_number or '' }}" />
+                  {% if profile_errors.bank_routing_number %}
+                  <div class="text-danger small mt-1">{{ profile_errors.bank_routing_number }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Account Number</label>
+                  <input type="text" class="form-control" name="bank_account_number" value="{{ profile.bank_account_number or '' }}" />
+                  {% if profile_errors.bank_account_number %}
+                  <div class="text-danger small mt-1">{{ profile_errors.bank_account_number }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Masked Account Display</label>
+                  <input type="text" class="form-control" value="{{ profile.masked_bank_account or 'Not provided' }}" readonly />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Current Balance</label>
+                  <input type="text" class="form-control" value="{{ profile.balance or '0' }}" readonly />
+                </div>
+
+                <div class="col-12 mt-4">
+                  <h3 class="h5">Vendor Information</h3>
+                  <p class="text-muted small mb-2">
+                    Complete these fields only if this seller account is acting as a local vendor.
+                  </p>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Business Name</label>
+                  <input type="text" class="form-control" name="business_name" value="{{ vendor.business_name if vendor else '' }}" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Customer Service Phone</label>
+                  <input type="text" class="form-control" name="customer_service_phone_number" placeholder="123-456-7890" value="{{ vendor.customer_service_phone_number if vendor else '' }}" />
+                  {% if profile_errors.customer_service_phone_number %}
+                  <div class="text-danger small mt-1">{{ profile_errors.customer_service_phone_number }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Business Street Number</label>
+                  <input type="text" class="form-control" name="vendor_street_num" value="{{ vendor.address.street_num if vendor and vendor.address else '' }}" />
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label">Business Street Name</label>
+                  <input type="text" class="form-control" name="vendor_street_name" value="{{ vendor.address.street_name if vendor and vendor.address else '' }}" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Business Zipcode</label>
+                  <input type="text" class="form-control" name="vendor_zipcode" value="{{ vendor.address.zipcode if vendor and vendor.address else '' }}" />
+                  {% if profile_errors.vendor_zipcode %}
+                  <div class="text-danger small mt-1">{{ profile_errors.vendor_zipcode }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Business City</label>
+                  <input type="text" class="form-control" value="{{ vendor.address.city if vendor and vendor.address else '' }}" readonly />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Business State</label>
+                  <input type="text" class="form-control" value="{{ vendor.address.state if vendor and vendor.address else '' }}" readonly />
+                </div>
+                {% endif %}
+
+                <div class="col-12 mt-4">
+                  <button type="submit" class="btn btn-primary" style="background: #1e3a5f; border-color: #1e3a5f">
+                    Save Changes
+                  </button>
+                  <a href="/dashboard" class="btn btn-outline-secondary ms-2">Cancel</a>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          {% if role == "bidder" %}
+          <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4 p-lg-5">
+              <h2 class="h4 mb-3">Payment Methods</h2>
+              {% if profile_context.payment_methods %}
+              <div class="list-group">
+                {% for card in profile_context.payment_methods %}
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                  <div>
+                    <div class="fw-semibold">{{ card.card_type }}</div>
+                    <div class="text-muted">{{ card.masked_number }}</div>
+                  </div>
+                  <span class="badge bg-light text-dark">Expires {{ card.expiration }}</span>
+                </div>
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-muted mb-0">No credit cards are on file for this bidder.</p>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-lg-5">
+              <h2 class="h4 mb-4">Change Password</h2>
+              <form method="post" action="/profile/change-password" class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Current Password</label>
+                  <input type="password" class="form-control" name="current_password" />
+                  {% if password_errors.current_password %}
+                  <div class="text-danger small mt-1">{{ password_errors.current_password }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">New Password</label>
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="new_password"
+                    name="new_password"
+                    aria-describedby="passwordHelp passwordStrengthText"
+                  />
+                  <div class="progress mt-2" style="height: 0.5rem">
+                    <div
+                      id="passwordStrengthBar"
+                      class="progress-bar"
+                      role="progressbar"
+                      style="width: 0%"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="0"
+                    ></div>
+                  </div>
+                  <div id="passwordStrengthText" class="form-text">
+                    Password strength will appear as you type.
+                  </div>
+                  <div id="passwordHelp" class="form-text">
+                    Use at least 8 characters with an uppercase letter, a number, and a special
+                    character.
+                  </div>
+                  {% if password_errors.new_password %}
+                  <div class="text-danger small mt-1">{{ password_errors.new_password }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Confirm Password</label>
+                  <input type="password" class="form-control" name="confirm_password" />
+                  {% if password_errors.confirm_password %}
+                  <div class="text-danger small mt-1">{{ password_errors.confirm_password }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-primary" style="background: #1e3a5f; border-color: #1e3a5f">
+                    Update Password
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>
+      const passwordInput = document.getElementById("new_password");
+      const strengthBar = document.getElementById("passwordStrengthBar");
+      const strengthText = document.getElementById("passwordStrengthText");
+
+      function scorePassword(value) {
+        let score = 0;
+        if (value.length >= 8) score += 25;
+        if (/[A-Z]/.test(value)) score += 25;
+        if (/\d/.test(value)) score += 25;
+        if (/[^A-Za-z0-9]/.test(value)) score += 25;
+        return score;
+      }
+
+      function renderStrength(score) {
+        let label = "Very weak";
+        let cssClass = "bg-danger";
+
+        if (score >= 100) {
+          label = "Strong";
+          cssClass = "bg-success";
+        } else if (score >= 75) {
+          label = "Good";
+          cssClass = "bg-info";
+        } else if (score >= 50) {
+          label = "Fair";
+          cssClass = "bg-warning";
+        } else if (score >= 25) {
+          label = "Weak";
+          cssClass = "bg-danger";
+        }
+
+        if (score === 0) {
+          label = "Password strength will appear as you type.";
+          cssClass = "";
+        }
+
+        strengthBar.className = "progress-bar " + cssClass;
+        strengthBar.style.width = score + "%";
+        strengthBar.setAttribute("aria-valuenow", String(score));
+        strengthText.textContent = label;
+      }
+
+      if (passwordInput) {
+        passwordInput.addEventListener("input", (event) => {
+          renderStrength(scorePassword(event.target.value));
+        });
+      }
+    </script>
+  </body>
+</html>
